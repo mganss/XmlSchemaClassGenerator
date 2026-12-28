@@ -242,10 +242,13 @@ public class PropertyModel(GeneratorConfiguration configuration, string name, Ty
         CodeAttributeDeclaration ignoreAttribute = new(TypeRef<XmlIgnoreAttribute>());
         CodeAttributeDeclaration notMappedAttribute = new(CodeUtilities.CreateTypeReference(Attributes.NotMapped, Configuration));
 
+        // Optional value type elements are exposed as Nullable<T> for the ShouldSerialize pattern.
+        var useShouldSerializeNullable = isNullableValueType && !IsAttribute && Configuration.UseShouldSerializePattern;
+
         CodeMemberField backingField = null;
         if (withDataBinding || DefaultValue != null || isEnumerable)
         {
-            backingField = IsNillableValueType
+            backingField = IsNillableValueType || useShouldSerializeNullable
                 ? new CodeMemberField(NullableTypeRef(typeReference), OwningType.GetUniqueFieldName(this))
                 : new CodeMemberField(typeReference, OwningType.GetUniqueFieldName(this)) { Attributes = MemberAttributes.Private };
             backingField.CustomAttributes.Add(ignoreAttribute);
@@ -261,7 +264,7 @@ public class PropertyModel(GeneratorConfiguration configuration, string name, Ty
             {
                 member.Type = NullableTypeRef(typeReference);
             }
-            else if (isNullableValueType && !IsAttribute && Configuration.UseShouldSerializePattern)
+            else if (useShouldSerializeNullable)
             {
                 member.Type = NullableTypeRef(typeReference);
 
