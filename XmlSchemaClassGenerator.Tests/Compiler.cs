@@ -114,6 +114,7 @@ class Compiler
             CreateGeneratedCodeAttributeVersion = generatorPrototype.CreateGeneratedCodeAttributeVersion,
             NetCoreSpecificCode = generatorPrototype.NetCoreSpecificCode,
             EnableNullableReferenceAttributes = generatorPrototype.EnableNullableReferenceAttributes,
+            GenerateRequiredModifier = generatorPrototype.GenerateRequiredModifier,
             NamingScheme = generatorPrototype.NamingScheme,
             UseArrayItemAttribute = generatorPrototype.UseArrayItemAttribute,
             EnumAsString = generatorPrototype.EnumAsString,

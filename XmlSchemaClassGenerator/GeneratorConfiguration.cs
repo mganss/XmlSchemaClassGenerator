@@ -90,6 +90,12 @@ public class GeneratorConfiguration
     /// </summary>
     public bool EnableNullableReferenceAttributes { get; set; }
     /// <summary>
+    /// Add the C# 11 <c>required</c> modifier to all settable element and attribute properties, including optional ones.
+    /// Excluded are properties with a default value, collections with private setters, and all properties of
+    /// classes that generated code instantiates to represent a default value (and of their base classes).
+    /// </summary>
+    public bool GenerateRequiredModifier { get; set; }
+    /// <summary>
     /// Force Uri Scheme for resolved Urls in XmlSchemaSet
     /// </summary>
     public string ForceUriScheme { get; set; }

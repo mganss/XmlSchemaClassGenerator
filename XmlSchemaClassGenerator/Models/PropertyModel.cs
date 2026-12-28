@@ -50,6 +50,8 @@ public class PropertyModel(GeneratorConfiguration configuration, string name, Ty
         OriginalPropertyName = originalName;
 
         DefaultValue = xs.DefaultValue ?? (useFixedIfNoDefault ? xs.FixedValue : null);
+        if (DefaultValue != null && Type is ClassModel classModel)
+            classModel.IsInstantiatedForDefaultValue = true;
         FixedValue = xs.FixedValue;
         Form = xs.Form switch
         {
@@ -418,6 +420,8 @@ public class PropertyModel(GeneratorConfiguration configuration, string name, Ty
                 if (Configuration.EntityFramework) { member.CustomAttributes.Add(notMappedAttribute); }
 
                 Configuration.MemberVisitor(nullableMember, this);
+                if (OwningType is not ClassModel { CanHaveRequiredMembers: false })
+                    RequiredModifier.AddTo(nullableMember, Configuration);
             }
         }
         else if (isEnumerable && !IsRequired)
@@ -565,6 +569,18 @@ public class PropertyModel(GeneratorConfiguration configuration, string name, Ty
             member.CustomAttributes.Add(notMappedAttribute);
 
         Configuration.MemberVisitor(member, this);
+
+        // Schema defaults are already applied by the generated code, private setters can't be required,
+        // and the artificial Entity Framework key is not part of the schema.
+        var hasRequirableOwner = OwningType is not ClassModel { CanHaveRequiredMembers: false };
+        var canBeRequired = hasRequirableOwner
+            && (DefaultValue == null || isEnumerable)
+            && !(isEnumerable && IsPrivateSetter)
+            && !(IsKey && XmlSchemaName == null);
+
+        // If there is a nullable adapter property, that one is required instead.
+        if (canBeRequired && !(isNullableValueType && Configuration.GenerateNullables && !(Configuration.UseShouldSerializePattern && !IsAttribute)))
+            RequiredModifier.AddTo(member, Configuration);
     }
 
     private IEnumerable<CodeAttributeDeclaration> GetAttributes(bool isArray, TypeModel owningType = null)

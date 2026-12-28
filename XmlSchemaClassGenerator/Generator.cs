@@ -139,6 +139,12 @@ public class Generator
         set { _configuration.EnableNullableReferenceAttributes = value; }
     }
 
+    public bool GenerateRequiredModifier
+    {
+        get { return _configuration.GenerateRequiredModifier; }
+        set { _configuration.GenerateRequiredModifier = value; }
+    }
+
     public bool UseShouldSerializePattern
     {
         get { return _configuration.UseShouldSerializePattern; }

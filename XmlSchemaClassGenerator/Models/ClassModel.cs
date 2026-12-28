@@ -25,6 +25,16 @@ public class ClassModel(GeneratorConfiguration configuration) : ReferenceTypeMod
     /// </summary>
     public string TextValueDefault { get; set; }
     public List<ClassModel> DerivedTypes { get; set; } = [];
+    /// <summary>
+    /// Whether generated code creates instances of this class to represent default values.
+    /// </summary>
+    internal bool IsInstantiatedForDefaultValue { get; set; }
+    /// <summary>
+    /// Code like <c>new X { Value = "a" }</c> doesn't compile if X has other required members,
+    /// including inherited ones.
+    /// </summary>
+    internal bool CanHaveRequiredMembers
+        => !IsInstantiatedForDefaultValue && !GetAllDerivedTypes().Exists(t => t.IsInstantiatedForDefaultValue);
     public override bool IsSubtype => BaseClass != null;
 
     public IEnumerable<ClassModel> AllBaseClasses
@@ -262,6 +272,9 @@ public class ClassModel(GeneratorConfiguration configuration) : ReferenceTypeMod
                 classDeclaration.Members.Add(text);
 
                 Configuration.MemberVisitor(text, valuePropertyModel);
+
+                if (textDefaultExpression == null && CanHaveRequiredMembers)
+                    RequiredModifier.AddTo(text, Configuration);
             }
         }
 
@@ -317,6 +330,8 @@ public class ClassModel(GeneratorConfiguration configuration) : ReferenceTypeMod
             var textPropertyModel = new PropertyModel(Configuration, propName, new SimpleModel(Configuration) { ValueType = typeof(string) }, this);
 
             Configuration.MemberVisitor(text, textPropertyModel);
+            if (CanHaveRequiredMembers)
+                RequiredModifier.AddTo(text, Configuration);
         }
 
         var customAttributes = classDeclaration.CustomAttributes;

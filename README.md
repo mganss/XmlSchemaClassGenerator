@@ -32,6 +32,7 @@ from schema restrictions
 * Optionally generate interfaces for groups and attribute groups
 * Optionally generate one file per class
 * Support for nullable reference types (NRTs) through [`AllowNullAttribute`](https://docs.microsoft.com/en-us/dotnet/api/system.diagnostics.codeanalysis.allownullattribute) and [`MaybeNullAttribute`](https://docs.microsoft.com/en-us/dotnet/api/system.diagnostics.codeanalysis.maybenullattribute)
+* Optionally add the C# 11 [`required`](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/required) modifier to properties (`--rm`). Targets older than .NET 7 need polyfills for the attributes the compiler uses
 * Optionally generate a common specific type for union member types
 
 Unsupported:
@@ -188,6 +189,12 @@ Options:
                                work with .NET Framework (default is false)
       --nr, --nullableReferenceAttributes
                              generate attributes for nullable reference types (
+                               default is false)
+      --rm, --requiredModifier
+                             add the C# 11 required modifier to all settable
+                               element and attribute properties, except those
+                               with default values, collections with private
+                               setters, and classes used for default values (
                                default is false)
       --ar, --useArrayItemAttribute
                              use ArrayItemAttribute for sequences with single

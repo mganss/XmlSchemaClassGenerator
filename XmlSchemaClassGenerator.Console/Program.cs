@@ -59,6 +59,7 @@ static class Program
         var createGeneratedCodeAttributeVersion = true;
         var netCoreSpecificCode = false;
         var nullableReferenceAttributes = false;
+        var requiredModifier = false;
         var generateCommandLineArgs = true;
         var useArrayItemAttribute = true;
         var enumAsString = false;
@@ -198,6 +199,9 @@ with or without backing field initialization for collections
             { "gc|generatedCodeAttribute", "add version information to GeneratedCodeAttribute (default is true)", v => createGeneratedCodeAttributeVersion = v != null },
             { "nc|netCore", "generate .NET Core specific code that might not work with .NET Framework (default is false)", v => netCoreSpecificCode = v != null },
             { "nr|nullableReferenceAttributes", "generate attributes for nullable reference types (default is false)", v => nullableReferenceAttributes = v != null },
+            { "rm|requiredModifier", @"add the C# 11 required modifier to all settable element and attribute properties,
+except those with default values, collections with private setters, and classes used
+for default values (default is false)", v => requiredModifier = v != null },
             { "ar|useArrayItemAttribute", "use ArrayItemAttribute for sequences with single elements (default is true)", v => useArrayItemAttribute = v != null },
             { "es|enumAsString", "Use string instead of enum for enumeration", v => enumAsString = v != null },
             { "dmb|disableMergeRestrictionsWithBase", "Disable merging of simple type restrictions with base type restrictions", v => disableMergeRestrictionsWithBase = v != null },
@@ -302,6 +306,7 @@ with or without backing field initialization for collections
             CreateGeneratedCodeAttributeVersion = createGeneratedCodeAttributeVersion,
             NetCoreSpecificCode = netCoreSpecificCode,
             EnableNullableReferenceAttributes = nullableReferenceAttributes,
+            GenerateRequiredModifier = requiredModifier,
             GenerateCommandLineArgumentsComment = generateCommandLineArgs,
             UseArrayItemAttribute = useArrayItemAttribute,
             EnumAsString = enumAsString,

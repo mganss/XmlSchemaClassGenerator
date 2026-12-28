@@ -25,8 +25,16 @@ public abstract class OutputWriter
 
     protected void Write(TextWriter writer, CodeCompileUnit cu)
     {
-        using var sw = new SemicolonRemovalTextWriter(writer);
-        Provider.GenerateCodeFromCompileUnit(cu, sw, Options);
+        using var buffer = new StringWriter();
+        using (var sw = new SemicolonRemovalTextWriter(buffer))
+        {
+            Provider.GenerateCodeFromCompileUnit(cu, sw, Options);
+        }
+
+        using (writer)
+        {
+            writer.Write(RequiredModifier.Apply(buffer.ToString()));
+        }
     }
 
     /// <summary>
